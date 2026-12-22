@@ -7,8 +7,6 @@ The steps are:
 3. Non-maximum suppression to thin edges.
 4. Hysteresis thresholding to connect strong and weak edges.
 
-See "Known issues" in the README before relying on the output.
-
 Author: Wael Eskeif
 """
 
@@ -37,7 +35,8 @@ def binomial_filter() -> np.ndarray:
 def apply_binomial_filter(image: np.ndarray, kernel: np.ndarray) -> np.ndarray:
     """Apply a binomial filter to a grayscale image.
 
-    Border pixels without a full neighbourhood stay zero.
+    Border pixels without a full neighbourhood keep their original value; a
+    zero border would show up as a false edge around the image.
 
     Args:
         image: Input grayscale image.
@@ -49,7 +48,7 @@ def apply_binomial_filter(image: np.ndarray, kernel: np.ndarray) -> np.ndarray:
     kernel_size = kernel.shape[0]
     half_size = kernel_size // 2
     rows, cols = image.shape
-    filtered_image = np.zeros_like(image)
+    filtered_image = image.copy()
 
     for row in range(half_size, rows - half_size):
         for col in range(half_size, cols - half_size):
@@ -72,8 +71,9 @@ def apply_sobel_filter(image: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     kernel_x = np.array([[-1, 0, 1], [-2, 0, 2], [-1, 0, 1]])
     kernel_y = np.array([[-1, -2, -1], [0, 0, 0], [1, 2, 1]])
 
-    sobel_x = np.zeros_like(image)
-    sobel_y = np.zeros_like(image)
+    # Gradients are signed and can exceed 255, so they must not be stored as uint8.
+    sobel_x = np.zeros(image.shape, dtype=np.float64)
+    sobel_y = np.zeros(image.shape, dtype=np.float64)
 
     for row in range(1, image.shape[0] - 1):
         for col in range(1, image.shape[1] - 1):
@@ -114,6 +114,7 @@ def non_max_suppression(gradient_magnitude: np.ndarray,
     rows, cols = gradient_magnitude.shape
     output = np.zeros_like(gradient_magnitude)
 
+    # Rows grow downwards, so 45 degrees points to the lower right.
     for row in range(1, rows - 1):
         for col in range(1, cols - 1):
             current_angle = convert_to_degrees_and_limit(gradient_direction[row, col])
@@ -123,14 +124,14 @@ def non_max_suppression(gradient_magnitude: np.ndarray,
                 neighbor_a = gradient_magnitude[row, col + 1]
                 neighbor_b = gradient_magnitude[row, col - 1]
             elif (22.5 <= current_angle < 67.5):
-                neighbor_a = gradient_magnitude[row + 1, col - 1]
-                neighbor_b = gradient_magnitude[row - 1, col + 1]
+                neighbor_a = gradient_magnitude[row + 1, col + 1]
+                neighbor_b = gradient_magnitude[row - 1, col - 1]
             elif (67.5 <= current_angle < 112.5):
                 neighbor_a = gradient_magnitude[row + 1, col]
                 neighbor_b = gradient_magnitude[row - 1, col]
             elif (112.5 <= current_angle < 157.5):
-                neighbor_a = gradient_magnitude[row - 1, col - 1]
-                neighbor_b = gradient_magnitude[row + 1, col + 1]
+                neighbor_a = gradient_magnitude[row + 1, col - 1]
+                neighbor_b = gradient_magnitude[row - 1, col + 1]
 
             if ((gradient_magnitude[row, col] >= neighbor_a)
                     and (gradient_magnitude[row, col] >= neighbor_b)):
@@ -143,34 +144,44 @@ def hysteresis(image: np.ndarray, low_threshold: float,
                high_threshold: float) -> np.ndarray:
     """Apply hysteresis thresholding to connect strong and weak edges.
 
+    A weak pixel is kept if a chain of 8-connected weak pixels links it to a
+    strong pixel; all other weak pixels are removed.
+
     Args:
         image: Image after non-maximum suppression.
         low_threshold: Lower threshold for edge detection.
         high_threshold: Upper threshold for edge detection.
 
     Returns:
-        Image with connected edges.
+        Image with edge pixels set to 255.
     """
     rows, cols = image.shape
     output = np.zeros_like(image)
 
     strong = 255
-    # Same value as the background, see "Known issues" in the README.
-    weak = 0
+    weak = 75
+    strong_pixels = []
 
     for row in range(rows):
         for col in range(cols):
             if image[row, col] >= high_threshold:
                 output[row, col] = strong
+                strong_pixels.append((row, col))
             elif image[row, col] >= low_threshold:
                 output[row, col] = weak
 
-    for row in range(1, rows - 1):
-        for col in range(1, cols - 1):
-            if output[row, col] == weak:
-                if any(output[row + row_offset, col + col_offset] == strong
-                       for row_offset in (-1, 0, 1) for col_offset in (-1, 0, 1)):
-                    output[row, col] = strong
+    # Follow the edges outwards from the strong pixels, in every direction.
+    while strong_pixels:
+        row, col = strong_pixels.pop()
+        for row_offset in (-1, 0, 1):
+            for col_offset in (-1, 0, 1):
+                next_row, next_col = row + row_offset, col + col_offset
+                if (0 <= next_row < rows and 0 <= next_col < cols
+                        and output[next_row, next_col] == weak):
+                    output[next_row, next_col] = strong
+                    strong_pixels.append((next_row, next_col))
+
+    output[output == weak] = 0
 
     return output
 
