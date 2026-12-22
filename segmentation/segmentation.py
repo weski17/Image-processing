@@ -4,12 +4,12 @@ Click on a pixel of the displayed image to start region growing from it. The
 script then shows the segmented mask, the mask after morphological closing and
 its skeleton.
 
-See "Known issues" in the README before relying on the output.
-
 Author: Wael Eskeif
 """
 
 from __future__ import annotations
+
+import sys
 
 import cv2 as cv
 import numpy as np
@@ -33,7 +33,8 @@ def region_growing(image_gray: np.ndarray, seed_point: tuple[int, int],
     """
     rows, cols = image_gray.shape
     segmented = np.zeros_like(image_gray, dtype=np.uint8)
-    seed_gray_value = image_gray[seed_point[0], seed_point[1]]
+    # A Python int, so that the difference below cannot wrap around in uint8.
+    seed_gray_value = int(image_gray[seed_point[0], seed_point[1]])
     queue = [seed_point]
     num_segmented_pixels = 0
 
@@ -171,7 +172,7 @@ if __name__ == "__main__":
     image = cv.imread('hand.jpeg')
     if image is None:
         print("Error loading image.")
-        exit()
+        sys.exit(1)
     image_gray = cv.cvtColor(image, cv.COLOR_BGR2GRAY)
 
     cv.namedWindow('image')
