@@ -1,29 +1,34 @@
-"""
- * Author: Wael Eskeif
- * Date: 01/05/2024
- *
- * This script provides functionality to:
- * (a) Compute and visualize a 1D histogram for grayscale images.
- * (b) Compute and visualize a 2D histogram for color images (Blue-Green channels).
- * (c) Segment a selected region of the 2D histogram.
- """
+"""Histogram analysis and segmentation.
 
-import numpy as np
+The script:
+
+(a) computes and plots the 1D histogram of a grayscale image,
+(b) computes and plots the 2D histogram of the blue and green channels,
+(c) thresholds a region of the 2D histogram that the user selects.
+
+See "Known issues" in the README before relying on the output.
+
+Author: Wael Eskeif
+"""
+
+from __future__ import annotations
+
 import cv2 as cv
+import numpy as np
 from matplotlib import pyplot as plt
 
-def computeHistogram(image_gray):
-    """
-    Compute the 1D histogram of a grayscale image.
+
+def compute_histogram(image_gray: np.ndarray) -> np.ndarray:
+    """Compute the 1D histogram of a grayscale image.
 
     Args:
-        image_gray (np.ndarray): Grayscale image with two dimensions (rows, cols).
+        image_gray: Grayscale image with two dimensions (rows, cols).
 
     Returns:
-        np.ndarray: Histogram array of size 256 containing pixel counts.
+        Array of size 256 with the pixel count per gray value.
 
     Raises:
-        ValueError: If the provided image is not grayscale.
+        ValueError: If the image does not have exactly two dimensions.
     """
     if len(image_gray.shape) != 2:
         raise ValueError("The provided image is not a grayscale image with two dimensions.")
@@ -38,12 +43,12 @@ def computeHistogram(image_gray):
 
     return histogram
 
-def visualizeHistogram(histogram):
-    """
-    Visualize a 1D histogram of a grayscale image.
+
+def visualize_histogram(histogram: np.ndarray) -> None:
+    """Plot a 1D histogram of a grayscale image.
 
     Args:
-        histogram (np.ndarray): 1D histogram array of size 256.
+        histogram: 1D histogram array of size 256.
     """
     plt.figure()
     plt.title('1D Histogram of the Grayscale Image')
@@ -53,60 +58,63 @@ def visualizeHistogram(histogram):
     plt.xlim([0, 256])
     plt.show()
 
-def computeHistogram2D(image_color):
-    """
-    Compute a 2D histogram for the Blue and Green channels of a color image.
+
+def compute_histogram_2d(image_color: np.ndarray) -> np.ndarray:
+    """Compute a 2D histogram of the blue and green channels.
 
     Args:
-        image_color (np.ndarray): Color image in BGR format.
+        image_color: Colour image in BGR format.
 
     Returns:
-        np.ndarray: 2D histogram array of size 256x256.
+        256x256 array, indexed by ``[blue, green]``.
 
     Raises:
-        ValueError: If the input image is None.
+        ValueError: If the image is None.
     """
     if image_color is None:
         raise ValueError("Image could not be loaded")
 
-    image = cv.cvtColor(image_color, cv.COLOR_BGR2RGB)
-    blue_channel = image[:, :, 2]
-    green_channel = image[:, :, 1]
+    image_rgb = cv.cvtColor(image_color, cv.COLOR_BGR2RGB)
+    blue_channel = image_rgb[:, :, 2]
+    green_channel = image_rgb[:, :, 1]
 
     image_height, image_width = blue_channel.shape
-    histo = np.zeros((256, 256), dtype=int)
+    histogram_2d = np.zeros((256, 256), dtype=int)
 
-    for i in range(image_height):
-        for j in range(image_width):
-            blue_value = blue_channel[i, j]
-            green_value = green_channel[i, j]
-            histo[blue_value, green_value] += 1
+    for row in range(image_height):
+        for col in range(image_width):
+            blue_value = blue_channel[row, col]
+            green_value = green_channel[row, col]
+            histogram_2d[blue_value, green_value] += 1
 
-    return histo
+    return histogram_2d
 
-def visualizeHistogram2D(histogram2D):
-    """
-    Visualize a 2D histogram of the Blue and Green channels.
+
+def visualize_histogram_2d(histogram_2d: np.ndarray) -> None:
+    """Plot a 2D histogram of the blue and green channels.
 
     Args:
-        histogram2D (np.ndarray): 2D histogram array of size 256x256.
+        histogram_2d: 2D histogram array of size 256x256.
     """
-    plt.imshow(histogram2D, interpolation='nearest', extent=[0, 256, 0, 256], aspect='auto', origin='lower')
+    plt.imshow(histogram_2d, interpolation='nearest', extent=[0, 256, 0, 256],
+               aspect='auto', origin='lower')
     plt.title('2D Histogram of Blue and Green Channels')
     plt.xlabel('Blue Channel')
     plt.ylabel('Green Channel')
     plt.colorbar()
     plt.show()
 
-def segment_histogram(histogram):
-    """
-    Segment a selected region of the provided 2D histogram.
+
+def segment_histogram(histogram: np.ndarray) -> None:
+    """Let the user select a region of the 2D histogram and threshold it.
+
+    Bins with more than 100 pixels are shown in white.
 
     Args:
-        histogram (np.ndarray): 2D histogram array to segment.
+        histogram: 2D histogram array.
 
     Raises:
-        ValueError: If the provided histogram is None or invalid.
+        ValueError: If the histogram is None.
     """
     if histogram is None:
         raise ValueError("The provided histogram is invalid.")
@@ -134,31 +142,32 @@ def segment_histogram(histogram):
     segmented_region = np.zeros((rows, cols), dtype=np.uint8)
     threshold_value = 100
 
-    for i in range(rows):
-        for j in range(cols):
-            segmented_region[i, j] = 255 if extracted_region[i, j] > threshold_value else 0
+    for row in range(rows):
+        for col in range(cols):
+            segmented_region[row, col] = (
+                255 if extracted_region[row, col] > threshold_value else 0
+            )
 
     cv.namedWindow('Segmentation Result', cv.WINDOW_NORMAL)
     cv.imshow('Segmentation Result', cv.resize(segmented_region, (200, 200)))
     cv.waitKey(0)
     cv.destroyAllWindows()
 
+
 if __name__ == "__main__":
-    # Load the image
     image_color = cv.imread('beach.jpg')
     if image_color is None:
-        raise ValueError("No image provided. Please provide a valid grayscale image.")
+        raise ValueError("No image provided. Please provide a valid image.")
 
-    # Convert to a grayscale image
     image_gray = cv.cvtColor(image_color, cv.COLOR_BGR2GRAY)
 
-    # (a) 1D Histogram
-    histogram = computeHistogram(image_gray)
-    visualizeHistogram(histogram)
+    # (a) 1D histogram
+    histogram = compute_histogram(image_gray)
+    visualize_histogram(histogram)
 
-    # (b) 2D Histogram
-    histogram2D = computeHistogram2D(image_color)
-    visualizeHistogram2D(histogram2D)
+    # (b) 2D histogram
+    histogram_2d = compute_histogram_2d(image_color)
+    visualize_histogram_2d(histogram_2d)
 
     # (c) Segmentation
-    segment_histogram(histogram2D)
+    segment_histogram(histogram_2d)
