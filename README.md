@@ -1,12 +1,12 @@
 <div align="center">
 
-<img src="docs/assets/banner.png" alt="Image Processing Lab: histograms, edges, circles and hand skeletons in Python with OpenCV and NumPy. Practical course at Hochschule Bielefeld." width="100%">
+<img src="docs/assets/banner.png" alt="Image Processing Lab: histograms, edges, circles and hand skeletons in Python with OpenCV and NumPy. Practical course at Bielefeld University of Applied Sciences and Arts." width="100%">
 
 # 🖼️ Image Processing Lab
 
 **Histograms, edge and circle detection, and hand skeletonization with Python, OpenCV and NumPy**
 
-Practical course *Image Processing and Pattern Recognition* · Hochschule Bielefeld (HSBI) · Summer semester 2024
+Practical course *Image Processing and Pattern Recognition* · Bielefeld University of Applied Sciences and Arts (HSBI) · Summer semester 2024
 
 [![CI](https://github.com/weski17/Image-processing/actions/workflows/ci.yml/badge.svg)](https://github.com/weski17/Image-processing/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/Python-3.9%20tested-3776AB?logo=python&logoColor=white)
@@ -203,7 +203,7 @@ Image-processing/
 
 <table align="center">
   <tr>
-    <td align="center"><a href="https://github.com/weski17"><img src="https://github.com/weski17.png" width="90" alt=""><br><b>Wael Eskeif</b></a><br><sub>Hochschule Bielefeld</sub></td>
+    <td align="center"><a href="https://github.com/weski17"><img src="https://github.com/weski17.png" width="90" alt=""><br><b>Wael Eskeif</b></a><br><sub>HSBI</sub></td>
   </tr>
 </table>
 
@@ -251,5 +251,5 @@ Prof. Dr.-Ing. Jan Rexilius for the course *Image Processing and Pattern Recogni
 behind **OpenCV**, **NumPy** and **Matplotlib**.
 
 <div align="center">
-<sub>Hochschule Bielefeld · Campus Minden · Image Processing and Pattern Recognition</sub>
+<sub>Bielefeld University of Applied Sciences and Arts · Campus Minden · Image Processing and Pattern Recognition</sub>
 </div>
