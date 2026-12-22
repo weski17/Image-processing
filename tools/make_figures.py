@@ -1,7 +1,7 @@
 """Create the figures in docs/assets/results/ from the input images.
 
-Every image comes from what the lab scripts themselves pass to ``imshow``. The
-two histogram plots are redrawn with OpenCV from the data the script passes to
+Except for the Hough figure, which uses a generated image, every picture comes
+from what the lab scripts themselves pass to ``imshow``. The two histogram plots are redrawn with OpenCV from the data the script passes to
 matplotlib. Mouse input is simulated: the seed pixel of lab 3 and the region of
 lab 1 are fixed below.
 
@@ -10,6 +10,7 @@ Run from the repository root: ``python tools/make_figures.py``
 
 from __future__ import annotations
 
+import importlib.util
 import pathlib
 import sys
 
@@ -99,10 +100,30 @@ def detection_figures() -> None:
         helpers.run_script("detection/canny_filter.py")
     edges = helpers.shown_images(gui)["Hysteresis Result"]
     save("lab2_canny.png", [panel(original, "Input"), panel(edges, "canny_filter.py")])
-    with helpers.headless_gui() as gui:
-        helpers.run_script("detection/hough_transform.py")
-    circles = helpers.shown_images(gui)["Detected Circles"]
-    save("lab2_hough.png", [panel(original, "Input"), panel(circles, "hough_transform.py")])
+    hough_figure()
+
+
+def hough_figure() -> None:
+    """Lab 2: circle detection on a generated image with three known circles.
+
+    The lion photo has no clear circles, so a drawn image shows the result better.
+    """
+    spec = importlib.util.spec_from_file_location(
+        "hough_transform", helpers.ROOT / "detection/hough_transform.py")
+    hough = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(hough)
+
+    image = np.full((260, 420), 40, np.uint8)
+    for center, radius in (((80, 90), 22), ((200, 165), 30), ((330, 100), 26)):
+        cv.circle(image, center, radius, 220, -1)
+    noise = np.random.default_rng(0).normal(0, 8, image.shape)
+    image = np.clip(image + noise, 0, 255).astype(np.uint8)
+
+    result = cv.cvtColor(image, cv.COLOR_GRAY2BGR)
+    for row, col, radius in hough.hough_circles(image, 20, 30):
+        cv.circle(result, (col, row), radius, (0, 0, 200), 2)
+    save("lab2_hough.png", [panel(image, "Generated test image"),
+                            panel(result, "hough_transform.py")])
 
 
 def segmentation_figure() -> None:

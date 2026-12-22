@@ -82,11 +82,11 @@ redrawn with OpenCV from the data the script passes to matplotlib.
 
 <img src="docs/assets/results/lab2_canny.png" alt="Lion photo and the edges found by canny_filter.py" width="100%">
 
-**Lab 2: Hough transform.** Radius 20 to 30 pixels, more than 13 of 18 votes. The photo has no clear
-circles of this size, so what is marked here is fur and rock texture. The detection itself is checked on
-drawn circles in [`test_hough.py`](tests/test_hough.py).
+**Lab 2: Hough transform.** Radius 20 to 30 pixels, on a generated image with three circles and added
+noise. All three are found. The lion photo has no clear circles of this size, so it would only show
+matches in fur and rock texture.
 
-<img src="docs/assets/results/lab2_hough.png" alt="Lion photo and the circles found by hough_transform.py" width="100%">
+<img src="docs/assets/results/lab2_hough.png" alt="Generated test image with three circles, all found by hough_transform.py" width="100%">
 
 **Lab 3: hand.** Region growing from one click, closing and skeleton.
 
