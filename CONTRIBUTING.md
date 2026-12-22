@@ -29,10 +29,11 @@ One commit is one logical change. Write the description in English, without a fi
 - Names, docstrings, comments and UI strings are in English. Comments explain *why*.
 - Every function has a docstring and type hints.
 
-## 3. Fixing a known issue
+## 3. Tests and figures
 
-- Fix one issue per commit and remove its row from "Known issues" in the [README](README.md).
-- Run the script before and after and check the output windows.
+- A bug fix comes with a test in `tests/` that fails without it.
+- Compare with OpenCV or with a synthetic image whose result is known. Tests run without a display.
+- If the output changes, run `python tools/make_figures.py` and commit the new figures.
 - The lab reports document the state at submission time and are not edited.
 
 ## 4. What does not belong in the repository
@@ -42,9 +43,10 @@ One commit is one logical change. Write the description in English, without a fi
 
 ## 5. Before every push
 
-- [ ] `python -m compileall -q detection histogram segmentation` passes
+- [ ] `python -m unittest discover -s tests` passes
 - [ ] the changed script has been run
 - [ ] the README is up to date
 - [ ] no secrets or personal data in the diff
 
-CI runs the syntax check on every push to `main` and on pull requests.
+CI runs the syntax check and the tests with NumPy 1.26 and 2.0 on every push to `main` and on pull
+requests.

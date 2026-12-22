@@ -9,13 +9,13 @@
 Practical course *Image Processing and Pattern Recognition* · Hochschule Bielefeld (HSBI) · Summer semester 2024
 
 [![CI](https://github.com/weski17/Image-processing/actions/workflows/ci.yml/badge.svg)](https://github.com/weski17/Image-processing/actions/workflows/ci.yml)
-![Python](https://img.shields.io/badge/Python-3.10--3.12-3776AB?logo=python&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.9%20tested-3776AB?logo=python&logoColor=white)
 ![OpenCV](https://img.shields.io/badge/OpenCV-4.x-5C3EE8?logo=opencv&logoColor=white)
-![NumPy](https://img.shields.io/badge/NumPy-1.26-013243?logo=numpy&logoColor=white)
+![NumPy](https://img.shields.io/badge/NumPy-1.26%20%7C%202.0-013243?logo=numpy&logoColor=white)
 ![License](https://img.shields.io/badge/code%20license-MIT-blue)
 ![Reports](https://img.shields.io/badge/lab%20reports-German-lightgrey)
 
-[Highlights](#-highlights) · [Results](#-results) · [Known issues](#-known-issues) · [Quickstart](#-quickstart) · [Structure](#-structure) · [Documentation](#-documentation) · [Team](#-team) · [Contributing](#-contributing) · [License](#-license) · [Citation](#-citation)
+[Highlights](#-highlights) · [Results](#-results) · [Quickstart](#-quickstart) · [Structure](#-structure) · [Documentation](#-documentation) · [Team](#-team) · [Contributing](#-contributing) · [License](#-license) · [Citation](#-citation)
 
 </div>
 
@@ -31,7 +31,7 @@ blocks.
 |:--|:--|:--|:--|
 | 1 | Histogram analysis | 1D and 2D histogram, thresholding of a selected region | colour conversion, region selection |
 | 2 | Edge detection | binomial filter, Sobel, non-maximum suppression, hysteresis | |
-| 2 | Circle detection | Hough transform, sine and cosine as Taylor series | Canny edges |
+| 2 | Circle detection | Hough transform, sine and cosine as Taylor series, non-maximum suppression | Canny edges |
 | 2 | Eye detection on a webcam | | median filter, `HoughCircles` |
 | 3 | Hand segmentation and skeletonization | region growing, dilation, erosion, closing, skeleton loop | erosion and dilation inside the skeleton loop |
 
@@ -40,7 +40,7 @@ blocks.
 flowchart LR
     I1[("beach.jpg")] --> H["<b>Lab 1</b><br/>1D and 2D histogram"] --> HS["threshold a<br/>selected region"]
     I2[("lion.jpeg")] --> C["<b>Lab 2: Canny</b><br/>binomial → Sobel →<br/>non-maximum suppression →<br/>hysteresis"]
-    I2 --> G["<b>Lab 2: Hough</b><br/>Canny edges → accumulator →<br/>circles"]
+    I2 --> G["<b>Lab 2: Hough</b><br/>Canny edges → accumulator →<br/>non-maximum suppression"]
     W[("webcam")] --> E["<b>Lab 2: eyes</b><br/>median filter →<br/>OpenCV HoughCircles"]
     I3[("hand.jpeg")] --> R["<b>Lab 3</b><br/>region growing from a click →<br/>closing → skeleton"]
     classDef data fill:#4b5563,stroke:#374151,color:#ffffff
@@ -62,15 +62,49 @@ flowchart LR
 | 🧮 **Algorithms spelled out** | Histograms, [Canny steps](detection/canny_filter.py), [Hough transform](detection/hough_transform.py) and [morphology](segmentation/segmentation.py) as readable loops. |
 | 🖱️ **Interactive** | Select a region in the 2D histogram, or click into the hand image to choose the seed pixel. |
 | 📷 **Live demo** | [`eye_detection.py`](detection/eye_detection.py) marks circles in the webcam stream. |
+| ✅ **Tested** | [`tests/`](tests) compares the results with OpenCV and with synthetic images, without a display. |
 | 📝 **One report per lab** | Screenshots of the outputs at the time of submission (German). |
-| 🐞 **Limitations written down** | [Known issues](#-known-issues) lists where the code does not do what it should. |
 
 ---
 
 ## 📊 Results
 
-The results are documented as screenshots in the lab reports; the repository contains no quantitative
-evaluation.
+All figures below were produced by the current code from the input images in this repository
+(`python tools/make_figures.py`, mouse input simulated).
+
+**Lab 1: histograms.** Input, gray value histogram, blue/green histogram and the bins with more than 100
+pixels, shown as the script displays them (blue runs downwards in the last panel). The two plots are
+redrawn with OpenCV from the data the script passes to matplotlib.
+
+<img src="docs/assets/results/lab1_histogram.png" alt="Beach photo, its 1D histogram, its 2D blue/green histogram and the thresholded histogram" width="100%">
+
+**Lab 2: edge detector.** Thresholds 100 and 200.
+
+<img src="docs/assets/results/lab2_canny.png" alt="Lion photo and the edges found by canny_filter.py" width="100%">
+
+**Lab 2: Hough transform.** Radius 20 to 30 pixels, more than 13 of 18 votes. The photo has no clear
+circles of this size, so what is marked here is fur and rock texture. The detection itself is checked on
+drawn circles in [`test_hough.py`](tests/test_hough.py).
+
+<img src="docs/assets/results/lab2_hough.png" alt="Lion photo and the circles found by hough_transform.py" width="100%">
+
+**Lab 3: hand.** Region growing from one click, closing and skeleton.
+
+<img src="docs/assets/results/lab3_segmentation.png" alt="Hand photo, segmented mask, mask after closing and skeleton" width="100%">
+
+### Checks
+
+| What | Compared with | Result |
+|:--|:--|:--|
+| Edge detector on the lion photo | `cv.Canny` on the same gradients | over 98 % of edge pixels within one pixel of each other, in both directions (tested on a crop) |
+| Hough transform | three drawn circles, with and without noise | exactly these three, within one pixel |
+| Region growing on the hand photo | `cv.floodFill` with a fixed range | identical masks for two seeds |
+| Histograms | `cv.calcHist` | identical counts |
+
+### The lab reports show older output
+
+The reports date from April to July 2024. The code was reorganized in January 2025 and errors in it
+were fixed later, so their screenshots differ from what the scripts produce today.
 
 | Lab | Report (German) | Shows |
 |:--|:--|:--|
@@ -78,32 +112,19 @@ evaluation.
 | 2 | [lab2_report.pdf](detection/lab2_report.pdf) | intermediate images of the edge detector, Hough circles, eye detection |
 | 3 | [lab3_report.pdf](segmentation/lab3_report.pdf) | segmented hand, mask after closing, skeleton |
 
-The reports date from April to July 2024. The code was reorganized in January 2025, so the current
-scripts do not reproduce every screenshot (see below).
+### Limitations
 
----
-
-## 🐞 Known issues
-
-These were found by reading the code and are **not fixed**. Apart from the Taylor series values they
-have not been confirmed by running the scripts.
-
-| Script | Issue |
-|:--|:--|
-| [`canny_filter.py`](detection/canny_filter.py) | The Sobel results are stored in `uint8` arrays, so negative and large gradients wrap around, and so do their squares. The magnitude cannot exceed about 16, below the thresholds 100 and 200: **the result window is expected to be black**. |
-| [`canny_filter.py`](detection/canny_filter.py) | Non-maximum suppression compares along the wrong diagonal for both diagonal directions. |
-| [`canny_filter.py`](detection/canny_filter.py) | Weak edges are stored as 0, the same value as the background, so any pixel next to a strong edge becomes strong. |
-| [`hough_transform.py`](detection/hough_transform.py) | Five Taylor terms are far too few for large angles (cos 340° gives 12.55 instead of 0.94), so many votes land in the wrong place. |
-| [`hough_transform.py`](detection/hough_transform.py) | Every accumulator cell above 5 votes is drawn (no non-maximum suppression), and Canny is applied a second time to the edge image. |
-| [`histogram.py`](histogram/histogram.py) | The axis labels of the 2D histogram are swapped: the horizontal axis is green, the vertical one blue. |
-| [`histogram.py`](histogram/histogram.py) | The segmentation thresholds the selected histogram region; it does not show the matching pixels of the image. |
-| [`segmentation.py`](segmentation/segmentation.py) | With NumPy 2 the gray value difference wraps around in `uint8` and region growing accepts wrong pixels. `requirements.txt` therefore keeps NumPy below 2. |
+- The segmentation of lab 1 thresholds the selected histogram region; it does not mark the matching
+  pixels in the photo.
+- The vote threshold of the Hough transform has to be chosen for each kind of image.
+- Eye detection marks any circle of the right size. It needs a webcam and is not covered by the tests.
 
 ---
 
 ## 🚀 Quickstart
 
-Python 3.10 to 3.12 and a desktop session (the scripts open windows):
+A desktop session (the scripts open windows) and Python 3.9 or newer. Tested with Python 3.9; the pinned
+NumPy has ready-made packages up to Python 3.13.
 
 ```bash
 git clone https://github.com/weski17/Image-processing.git && cd Image-processing
@@ -121,7 +142,12 @@ The scripts load their images by file name, so run each one **from inside its fo
 | 2 | `cd detection && python eye_detection.py` | needs a webcam, `q` quits |
 | 3 | `cd segmentation && python segmentation.py` | click into the hand, any key closes the windows |
 
-The loops run in plain Python, so larger images take a while.
+The loops run in plain Python, so larger images take a while. Tests and figures need no display:
+
+```bash
+python -m unittest discover -s tests -v
+python tools/make_figures.py
+```
 
 ---
 
@@ -132,7 +158,9 @@ Image-processing/
 ├── histogram/      lab 1: histogram.py, input image, report
 ├── detection/      lab 2: canny_filter.py, hough_transform.py, eye_detection.py, input image, report
 ├── segmentation/   lab 3: segmentation.py, input image, report
-└── docs/assets/    banner
+├── tests/          unittest, without display, webcam or matplotlib
+├── tools/          make_figures.py, creates the result figures
+└── docs/assets/    banner and result figures
 ```
 
 ---
@@ -164,7 +192,7 @@ Contributions follow [`CONTRIBUTING.md`](CONTRIBUTING.md), in short:
 
 - **Conventional Commits** (`feat:`, `fix:`, `docs:`, `refactor:` …), small and focused.
 - Names, docstrings, comments and UI strings are in English.
-- Before every push: `python -m compileall -q detection histogram segmentation`.
+- Before every push: `python -m unittest discover -s tests`.
 - No credentials and no personal photos in the repository.
 
 ---
@@ -173,7 +201,7 @@ Contributions follow [`CONTRIBUTING.md`](CONTRIBUTING.md), in short:
 
 - **Code:** [MIT](LICENSE) © 2024-2026 Wael Eskeif
 - **Images and reports:** the MIT licence does **not** cover the input images (`beach.jpg`, `lion.jpeg`,
-  `hand.jpeg`) or the images and logos inside the lab reports. The origin and licence of the input images
+  `hand.jpeg`), the parts of them in the result figures, or the images and logos inside the lab reports. The origin and licence of the input images
   are not recorded in this repository.
 
 ---
