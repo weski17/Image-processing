@@ -6,8 +6,6 @@ The script:
 (b) computes and plots the 2D histogram of the blue and green channels,
 (c) thresholds a region of the 2D histogram that the user selects.
 
-See "Known issues" in the README before relying on the output.
-
 Author: Wael Eskeif
 """
 
@@ -99,8 +97,9 @@ def visualize_histogram_2d(histogram_2d: np.ndarray) -> None:
     plt.imshow(histogram_2d, interpolation='nearest', extent=[0, 256, 0, 256],
                aspect='auto', origin='lower')
     plt.title('2D Histogram of Blue and Green Channels')
-    plt.xlabel('Blue Channel')
-    plt.ylabel('Green Channel')
+    # The array is indexed [blue, green], so columns (the x axis) are green.
+    plt.xlabel('Green Channel')
+    plt.ylabel('Blue Channel')
     plt.colorbar()
     plt.show()
 
