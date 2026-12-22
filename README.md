@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/assets/banner.svg" alt="Image Processing Lab: histograms, edges, circles and hand skeletons in Python with OpenCV and NumPy. Practical course at Hochschule Bielefeld." width="100%">
+<img src="docs/assets/banner.png" alt="Image Processing Lab: histograms, edges, circles and hand skeletons in Python with OpenCV and NumPy. Practical course at Hochschule Bielefeld." width="100%">
 
 # 🖼️ Image Processing Lab
 
