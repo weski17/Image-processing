@@ -35,6 +35,13 @@ blocks.
 | 2 | Eye detection on a webcam | | median filter, `HoughCircles` |
 | 3 | Hand segmentation and skeletonization | region growing, dilation, erosion, closing, skeleton loop | erosion and dilation inside the skeleton loop |
 
+<p align="center">
+  <img src="docs/assets/image-processing-labs.png" alt="Three labs: histogram, Canny, Hough, eye detection and hand skeleton, each with its input image" width="100%">
+</p>
+
+<details>
+<summary>Diagram source (Mermaid)</summary>
+
 ```mermaid
 %%{init: {"flowchart": {"curve": "basis"}}}%%
 flowchart LR
@@ -52,6 +59,8 @@ flowchart LR
     class C,G,E l2
     class R l3
 ```
+
+</details>
 
 ---
 
