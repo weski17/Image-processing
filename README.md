@@ -160,6 +160,20 @@ python tools/make_figures.py
 
 ---
 
+## 🐳 Docker
+
+The image reproduces the figures of this README without a desktop and runs the tests. It is published with each
+version from v1.1.0 on.
+
+```bash
+docker run --rm ghcr.io/weski17/image-processing:latest python -m unittest discover -s tests
+docker run --rm -v "$PWD/out:/app/docs/assets/results" ghcr.io/weski17/image-processing:latest
+```
+
+The interactive scripts (mouse input, webcam) need windows and are run as described in the quickstart.
+
+---
+
 ## 📁 Structure
 
 ```
