@@ -177,7 +177,7 @@ if __name__ == "__main__":
     """
     Main script for edge detection using the implemented functions.
     """
-    bild_url = "loewe.jpeg"
+    bild_url = "lion.jpeg"
     image_gray = cv.imread(bild_url, cv.IMREAD_GRAYSCALE)
 
     if image_gray is None:

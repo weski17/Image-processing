@@ -99,7 +99,7 @@ def visualize_circles(original_image, circles):
 
 
 if __name__ == "__main__":
-    edge_image, original_image = prepare_image("loewe.jpeg")
+    edge_image, original_image = prepare_image("lion.jpeg")
     if edge_image is None or original_image is None:
         exit(0)
     min_radius = 20

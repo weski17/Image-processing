@@ -145,7 +145,7 @@ def segment_histogram(histogram):
 
 if __name__ == "__main__":
     # Load the image
-    image_color = cv.imread('strand.jpg')
+    image_color = cv.imread('beach.jpg')
     if image_color is None:
         raise ValueError("No image provided. Please provide a valid grayscale image.")
 
