@@ -1,0 +1,4 @@
+# NumPy 2 changes uint8 arithmetic and breaks region growing, see "Known issues" in the README.
+numpy>=1.26,<2
+opencv-python>=4.8,<4.11
+matplotlib>=3.7

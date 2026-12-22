@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite it as below."
+title: "Image Processing Lab: histograms, edge and circle detection, hand skeletonization"
+type: software
+authors:
+  - family-names: Eskeif
+    given-names: Wael
+repository-code: "https://github.com/weski17/Image-processing"
+license: MIT
+keywords:
+  - image processing
+  - histogram
+  - Canny edge detector
+  - Hough transform
+  - region growing
+  - skeletonization
+  - OpenCV
