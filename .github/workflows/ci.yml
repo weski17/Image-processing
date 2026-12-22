@@ -1,4 +1,4 @@
-# Syntax check only: the scripts open windows and partly need a webcam.
+# Syntax check and tests. The tests replace the windows, so no display is needed.
 name: CI
 
 on:
@@ -11,13 +11,21 @@ permissions:
   contents: read
 
 jobs:
-  check:
+  test:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        numpy: ["1.26.4", "2.0.2"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.9"
+      - name: Install packages
+        run: pip install "numpy==${{ matrix.numpy }}" "opencv-python-headless==4.11.0.86"
       - name: Syntax check
-        run: python -m compileall -q detection histogram segmentation
+        run: python -m compileall -q detection histogram segmentation tests tools
+      - name: Tests
+        run: python -m unittest discover -s tests -v

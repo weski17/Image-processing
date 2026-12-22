@@ -1,4 +1,6 @@
-# NumPy 2 changes uint8 arithmetic and breaks region growing, see "Known issues" in the README.
-numpy>=1.26,<2
-opencv-python>=4.8,<4.11
+# Versions the tests were run with (Python 3.9). NumPy 1.26.4 passes them as well.
+numpy==2.0.2
+# Tested as opencv-python-headless; this is the same release with window support.
+opencv-python==4.11.0.86
+# Only for the histogram plots. The tests replace it, so no version was tested.
 matplotlib>=3.7
